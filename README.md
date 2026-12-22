@@ -39,5 +39,5 @@ nc localhost 8080
 I made a server that sends back whatever you type.
 
 - The server waits until someone connects. Nothing else happens until then.
-- Text travels as bytes, which are just numbers. `hi` plus Enter is 3 bytes.
+- Text travels as bytes, which are just numbers. For example, `hi` message + Enter key = 3 bytes.
 - When I read a message, I also get its length, so I know how much to send back. If I get `-1`, the client has left. In the current version of the code, nothing is left to be executed after the while loop, so the program ends.
