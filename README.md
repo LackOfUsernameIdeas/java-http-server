@@ -8,7 +8,7 @@ It uses plain Java and raw TCP sockets: no Spring, no HTTP library, no dependenc
 
 ## Progress
 
-- [ ] Echo server: accept a TCP connection and send the bytes back
+- [x] Echo server: accept a TCP connection and send the bytes back
 - [ ] HTTP response written by hand
 - [ ] Request parser: method, path, headers, body
 - [ ] Router: connect a method and path to a function
@@ -26,6 +26,18 @@ It uses plain Java and raw TCP sockets: no Spring, no HTTP library, no dependenc
 java Main.java
 ```
 
+Then connect from a second terminal and type something:
+
+```
+nc localhost 8080
+```
+
 ## What I learned
 
-<!-- Add a few sentences here after each step. -->
+### Echo server
+
+I made a server that sends back whatever you type.
+
+- The server waits until someone connects. Nothing else happens until then.
+- Text travels as bytes, which are just numbers. `hi` plus Enter is 3 bytes.
+- When I read a message, I also get its length, so I know how much to send back. If I get `-1`, the client has left. In the current version of the code, nothing is left to be executed after the while loop, so the program ends.
