@@ -50,6 +50,11 @@ public class Main {
 
                             System.out.println(headers);
 
+                            int endOfHeaders = message.indexOf("\r\n\r\n");
+                            String body = message.substring(endOfHeaders + 4);
+
+                            System.out.println(body);
+
                             response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nHello!";
                         } else {
                             response = "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\nBad Request";
