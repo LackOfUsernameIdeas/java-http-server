@@ -4,8 +4,6 @@ Built a small HTTP server and router from scratch in Java to understand how web 
 
 It uses plain Java and raw TCP sockets: no Spring, no HTTP library, no dependencies.
 
-> This is a learning project and is not meant for production use.
-
 ## Why I built it
 
 When I make an API with Express or Spring Boot, I only write the endpoints. The framework and the server under it do the rest: they read the bytes from the socket, put together requests that arrive in pieces, parse them, find the right function and build the response.
@@ -34,7 +32,7 @@ In this project I write those parts myself, to see what happens under the hood.
 
 Then open `http://localhost:8080/hello` in a browser.
 
-You can also open a raw TCP connection from a second terminal and send a request:
+You can also open a raw TCP connection from a second terminal and send a request (the text is sent as bytes):
 
 ```
 printf 'GET /hello HTTP/1.1\r\n\r\n' | nc localhost 8080
