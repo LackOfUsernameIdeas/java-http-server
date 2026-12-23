@@ -29,15 +29,15 @@ In this project I write those parts myself, to see what happens under the hood.
 ## Run
 
 ```
-java Main.java
+./run.sh
 ```
 
-Then open `http://localhost:8080` in a browser.
+Then open `http://localhost:8080/hello` in a browser.
 
 You can also open a raw TCP connection from a second terminal and send a request:
 
 ```
-printf 'GET /notes HTTP/1.1\r\n\r\n' | nc localhost 8080
+printf 'GET /hello HTTP/1.1\r\n\r\n' | nc localhost 8080
 ```
 
 ## What I learned
@@ -52,7 +52,7 @@ I made a server that sends back whatever you type.
 
 ### HTTP response
 
-I made the server answer a browser, so opening `http://localhost:8080` shows `Hello!`.
+I made the server answer a browser, so opening `http://localhost:8080` showed `Hello!`.
 
 - The browser is just a client, just like `nc` (Netcat; command-line utility for reading and writing data across TCP or UDP network connections). The difference is that it writes and sends the message by itself and also could send requests nobody asked for, like `/favicon.ico` for the tab icon.
 

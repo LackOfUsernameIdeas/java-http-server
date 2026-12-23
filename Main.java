@@ -91,7 +91,14 @@ public class Main {
 
                                 System.out.println(requestObj.getMethod() + " | " + requestObj.getPath());
 
-                                response = new Response("200 OK", "Hello!");
+                                if (method.equals("GET") && path.equals("/hello")) {
+                                    response = new Response("200 OK", "Hello!");
+                                } else if (method.equals("POST") && path.equals("/notes")) {
+                                    response = new Response("201 Created", requestObj.getBody());
+                                } else {
+                                    response = new Response("404 Not Found", "Not Found");
+                                }
+
                             } else {
                                 response = badRequest;
                             }
