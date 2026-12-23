@@ -37,7 +37,11 @@ The server listens on `http://localhost:8080` and has two example endpoints:
 | `GET /hello` | `200 OK` with `Hello!` |
 | `POST /notes` | `201 Created` with the body you sent |
 
-Any other path returns `404 Not Found`.
+Other possible answers:
+
+- `400 Bad Request`: the request can't be parsed
+- `404 Not Found`: there is no such endpoint
+- `500 Internal Server Error`: the endpoint's function failed
 
 Open `http://localhost:8080/hello` in a browser, or use `curl` from a second terminal:
 
