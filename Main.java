@@ -36,46 +36,54 @@ public class Main {
                             continue;
                         }
 
-                        String[] splitMessage = message.split("\r\n");
-                        String[] splitFirstLineOfMessage = splitMessage[0].split(" ");
-
                         String response;
-                        // The first line of an HTTP/1.1 request always has exactly three parts (method, path, version), e.g. "GET /notes HTTP/1.1"
-                        if (splitFirstLineOfMessage.length == 3) {
-                            Map<String, String> headers = new HashMap<>();
 
-                            for (int i = 1; i < splitMessage.length; i++) {
-                                if (splitMessage[i].equals("")) {
-                                    break;
+                        String badRequest = "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\nBad Request";
+
+                        try {
+                            String[] splitMessage = message.split("\r\n");
+                            String[] splitFirstLineOfMessage = splitMessage[0].split(" ");
+
+                            // The first line of an HTTP/1.1 request always has exactly three parts (method, path, version), e.g. "GET /notes HTTP/1.1"
+                            if (splitFirstLineOfMessage.length == 3) {
+                                Map<String, String> headers = new HashMap<>();
+
+                                for (int i = 1; i < splitMessage.length; i++) {
+                                    if (splitMessage[i].equals("")) {
+                                        break;
+                                    }
+
+                                    int indexOfColon = splitMessage[i].indexOf(':');
+
+                                    String headerName = splitMessage[i].substring(0, indexOfColon).toLowerCase();
+                                    String headerValue = splitMessage[i].substring(indexOfColon + 1).trim();
+
+                                    headers.put(headerName, headerValue);
                                 }
 
-                                int indexOfColon = splitMessage[i].indexOf(':');
+                                int bodyContentLength = Integer.parseInt(headers.getOrDefault("content-length", "0"));
 
-                                String headerName = splitMessage[i].substring(0, indexOfColon).toLowerCase();
-                                String headerValue = splitMessage[i].substring(indexOfColon + 1).trim();
+                                int endOfHeaders = message.indexOf("\r\n\r\n");
 
-                                headers.put(headerName, headerValue);
+                                int receivedBodyBytes = receivedBytes.size() - (endOfHeaders + 4);
+
+                                if (receivedBodyBytes < bodyContentLength) {
+                                    lengthOfInput = input.read(b);
+                                    continue;
+                                }
+
+                                String body = message.substring(endOfHeaders + 4);
+
+                                System.out.println(headers);
+                                System.out.println(body);
+
+                                response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nHello!";
+                            } else {
+                                response = badRequest;
                             }
-
-                            int bodyContentLength = Integer.parseInt(headers.getOrDefault("content-length", "0"));
-
-                            int endOfHeaders = message.indexOf("\r\n\r\n");
-
-                            int receivedBodyBytes = receivedBytes.size() - (endOfHeaders + 4);
-
-                            if (receivedBodyBytes < bodyContentLength) {
-                                lengthOfInput = input.read(b);
-                                continue;
-                            }
-
-                            String body = message.substring(endOfHeaders + 4);
-
-                            System.out.println(headers);
-                            System.out.println(body);
-
-                            response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nHello!";
-                        } else {
-                            response = "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\nBad Request";
+                        } catch (RuntimeException e) {
+                            System.out.println("RuntimeException error: " + e);
+                            response = badRequest;
                         }
 
                         byte[] b2 = response.getBytes(StandardCharsets.UTF_8);
