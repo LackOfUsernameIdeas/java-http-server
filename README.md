@@ -28,10 +28,10 @@ java Main.java
 
 Then open `http://localhost:8080` in a browser.
 
-You can also open a raw TCP connection from a second terminal and type something:
+You can also open a raw TCP connection from a second terminal and send a request:
 
 ```
-nc localhost 8080
+printf 'GET /notes HTTP/1.1\r\n\r\n' | nc localhost 8080
 ```
 
 ## What I learned
@@ -56,3 +56,16 @@ I made the server answer a browser, so opening `http://localhost:8080` shows `He
   - When I changed `\r\n\r\n` to `\r\n` before the body, the page kept loading forever, because the browser was still waiting for the headers to end.
 
 - Closing the tab doesn't always close the connection (a browser tab is not a client, the browser is). The browser can keep it open for a while to use it again (`Connection: keep-alive` header). Closing the browser window always closes the connection.
+
+### Request parser
+
+I made the server read the request: the method, the path, the headers and the body.
+
+- Parsing means turning raw text into data I can use, for example: reading `GET /notes HTTP/1.1` as a method and a path.
+- One `read` of the app (`int lengthOfInput = input.read(b)`) is not always one request. A request can arrive in pieces, so I collect the bytes in a `ByteArrayOutputStream` until I have everything:
+  - the headers are complete when I find the empty line (`\r\n\r\n`)
+  - the body is complete when I have as many bytes as `Content-Length` says
+- Each `read` overwrites `b = new byte[1024]` with the next piece of the request, so I collect all the pieces in `receivedBytes = new ByteArrayOutputStream()` variable. 
+  - After each answer I call `receivedBytes.reset()`. Without it, a new request from the same client would be appended to the old one.
+- `Content-Length` counts bytes, not characters. `здравей` is 7 characters, but 14 bytes.
+- In Java, `==` checks if two strings are the same object. To compare the text, I use the `equals` method.

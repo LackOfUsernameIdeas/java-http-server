@@ -1,5 +1,6 @@
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -21,11 +22,19 @@ public class Main {
                     OutputStream output = socket.getOutputStream();
 
                     byte[] b = new byte[1024];
+                    ByteArrayOutputStream receivedBytes = new ByteArrayOutputStream();
 
                     int lengthOfInput = input.read(b);
 
                     while (lengthOfInput != -1) {
-                        String message = new String(b, 0, lengthOfInput);
+                        receivedBytes.write(b, 0, lengthOfInput);
+
+                        String message = receivedBytes.toString(StandardCharsets.UTF_8);
+
+                        if (message.indexOf("\r\n\r\n") == -1) {
+                            lengthOfInput = input.read(b);
+                            continue;
+                        }
 
                         String[] splitMessage = message.split("\r\n");
                         String[] splitFirstLineOfMessage = splitMessage[0].split(" ");
@@ -48,11 +57,20 @@ public class Main {
                                 headers.put(headerName, headerValue);
                             }
 
-                            System.out.println(headers);
+                            int bodyContentLength = Integer.parseInt(headers.getOrDefault("content-length", "0"));
 
                             int endOfHeaders = message.indexOf("\r\n\r\n");
+
+                            int receivedBodyBytes = receivedBytes.size() - (endOfHeaders + 4);
+
+                            if (receivedBodyBytes < bodyContentLength) {
+                                lengthOfInput = input.read(b);
+                                continue;
+                            }
+
                             String body = message.substring(endOfHeaders + 4);
 
+                            System.out.println(headers);
                             System.out.println(body);
 
                             response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nHello!";
@@ -63,6 +81,7 @@ public class Main {
                         byte[] b2 = response.getBytes(StandardCharsets.UTF_8);
 
                         output.write(b2, 0, b2.length);
+                        receivedBytes.reset();
                         lengthOfInput = input.read(b);
                     }
                 } catch (IOException e) {
