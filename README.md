@@ -10,7 +10,7 @@ It uses plain Java and raw TCP sockets: no Spring, no HTTP library, no dependenc
 
 - [x] Echo server: accept a TCP connection and send the same bytes back
 - [x] HTTP response written by hand
-- [ ] Request parser: method, path, headers, body
+- [x] Request parser: method, path, headers, body
 - [ ] Router: connect a method and path to a function
 - [ ] Concurrency: one thread per connection, thread pool, virtual threads
 - [ ] Shared data: cause a race condition, then fix it with a lock
@@ -69,3 +69,6 @@ I made the server read the request: the method, the path, the headers and the bo
   - After each answer I call `receivedBytes.reset()`. Without it, a new request from the same client would be appended to the old one.
 - `Content-Length` counts bytes, not characters. `здравей` is 7 characters, but 14 bytes.
 - In Java, `==` checks if two strings are the same object. To compare the text, I use the `equals` method.
+- If the request can't be parsed, the server answers `400 Bad Request` instead of crashing. These errors are `RuntimeException`s.
+- A request can be up to 1 MB. After that the server closes the connection with that client, so the memory is not filled. 
+  - To test it, run `head -c 2000000 /dev/zero | nc localhost 8080`: the server prints `Request is too large.`

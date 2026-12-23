@@ -9,6 +9,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Main {
+
+    // Maximum size of one request: 1 MB
+    private static final int MAX_REQUEST_SIZE = 1024 * 1024;
+    
     public static void main(String[] args){
         try (ServerSocket server = new ServerSocket(8080)) {
 
@@ -28,6 +32,12 @@ public class Main {
 
                     while (lengthOfInput != -1) {
                         receivedBytes.write(b, 0, lengthOfInput);
+
+                        // Stop clients that send too much data, so they can't fill the memory
+                        if (receivedBytes.size() > MAX_REQUEST_SIZE) {
+                            System.out.println("Request is too large.");
+                            break;
+                        }
 
                         String message = receivedBytes.toString(StandardCharsets.UTF_8);
 
