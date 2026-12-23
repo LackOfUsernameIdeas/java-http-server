@@ -1,4 +1,5 @@
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 public class Response {
     private final String status;
@@ -6,7 +7,7 @@ public class Response {
 
     public Response(String status, String body){
         this.status = status;
-        this.body = body;
+        this.body = Objects.requireNonNull(body);
     }
 
     public byte[] toBytes() {

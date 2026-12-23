@@ -19,7 +19,12 @@ public class Router {
         if (handler == null){
             return new Response("404 Not Found", "Not Found");
         } else {
-            return handler.apply(request);
+            try {
+                return handler.apply(request);
+            } catch (RuntimeException e) {
+                System.out.println("RuntimeException error: " + e);
+                return new Response("500 Internal Server Error", "Internal Server Error");
+            }
         }
     }
 }
