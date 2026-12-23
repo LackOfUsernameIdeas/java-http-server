@@ -8,7 +8,7 @@ It uses plain Java and raw TCP sockets: no Spring, no HTTP library, no dependenc
 
 ## Progress
 
-- [x] Echo server: accept a TCP connection and send the bytes back
+- [x] Echo server: accept a TCP connection and send the same bytes back
 - [ ] HTTP response written by hand
 - [ ] Request parser: method, path, headers, body
 - [ ] Router: connect a method and path to a function
