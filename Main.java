@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args){
@@ -29,12 +31,24 @@ public class Main {
                         String[] splitFirstLineOfMessage = splitMessage[0].split(" ");
 
                         String response;
-                        // The first line of an HTTP/1.1 request always has exactly three parts (method, path, version)
+                        // The first line of an HTTP/1.1 request always has exactly three parts (method, path, version), e.g. "GET /notes HTTP/1.1"
                         if (splitFirstLineOfMessage.length == 3) {
-                            String method = splitFirstLineOfMessage[0];
-                            String path = splitFirstLineOfMessage[1];
+                            Map<String, String> headers = new HashMap<>();
 
-                            System.out.println(method + path);
+                            for (int i = 1; i < splitMessage.length; i++) {
+                                if (splitMessage[i].equals("")) {
+                                    break;
+                                }
+
+                                int indexOfColon = splitMessage[i].indexOf(':');
+
+                                String headerName = splitMessage[i].substring(0, indexOfColon).toLowerCase();
+                                String headerValue = splitMessage[i].substring(indexOfColon + 1).trim();
+
+                                headers.put(headerName, headerValue);
+                            }
+
+                            System.out.println(headers);
 
                             response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nHello!";
                         } else {
