@@ -55,4 +55,4 @@ I made the server answer a browser, so opening `http://localhost:8080` shows `He
 - `\r\n` is a rule of HTTP, not of sockets. A socket only carries bytes, and HTTP is the agreement (protocol) on what they mean. 
   - When I changed `\r\n\r\n` to `\r\n` before the body, the page kept loading forever, because the browser was still waiting for the headers to end.
 
-- Closing the tab doesn't always close the connection (a browser tab is not a client, the browser is). The browser can keep it open for a while to use it again (`Connection: keep-alive` header). Closing the whole browser always closes the connection.
+- Closing the tab doesn't always close the connection (a browser tab is not a client, the browser is). The browser can keep it open for a while to use it again (`Connection: keep-alive` header). Closing the browser window always closes the connection.
