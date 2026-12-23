@@ -41,3 +41,16 @@ I made a server that sends back whatever you type.
 - The server waits until someone connects. Nothing else happens until then.
 - Text travels as bytes, which are just numbers. For example, `hi` message + Enter key = 3 bytes.
 - When I read a message, I also get its length, so I know how much to send back. If I get `-1`, the client has left. In the current version of the code, nothing is left to be executed after the while loop, so the program ends.
+
+### HTTP response
+
+I made the server answer a browser, so opening `http://localhost:8080` shows `Hello!`.
+
+- The browser is just a client, just like `nc` (Netcat; command-line utility for reading and writing data across TCP or UDP network connections). The difference is that it writes and sends the message by itself and also could send requests nobody asked for, like `/favicon.ico` for the tab icon.
+
+- HTTP requests and responses are both just text sent as bytes, and they follow the same rules: each line before the body ends with `\r\n`, and an empty line (`\r\n\r\n`) separates the headers from the body.
+- `Content-Length` is the size of the body in bytes, so the other side knows where the body ends.
+- `\r\n` is a rule of HTTP, not of sockets. A socket only carries bytes, and HTTP is the agreement (protocol) on what they mean. 
+  - When I changed `\r\n\r\n` to `\r\n` before the body, the page kept loading forever, because the browser was still waiting for the headers to end.
+
+- Closing the tab doesn't always close the connection. The browser can keep it open to use it again (`Connection: keep-alive` header) until the browser itself is closed.
