@@ -24,9 +24,23 @@ public class Main {
 
                     while (lengthOfInput != -1) {
                         String message = new String(b, 0, lengthOfInput);
-                        System.out.println(message);
 
-                        String response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nHello!";
+                        String[] splitMessage = message.split("\r\n");
+                        String[] splitFirstLineOfMessage = splitMessage[0].split(" ");
+
+                        String response;
+                        // The first line of an HTTP/1.1 request always has exactly three parts (method, path, version)
+                        if (splitFirstLineOfMessage.length == 3) {
+                            String method = splitFirstLineOfMessage[0];
+                            String path = splitFirstLineOfMessage[1];
+
+                            System.out.println(method + path);
+
+                            response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nHello!";
+                        } else {
+                            response = "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\nBad Request";
+                        }
+
                         byte[] b2 = response.getBytes(StandardCharsets.UTF_8);
 
                         output.write(b2, 0, b2.length);
