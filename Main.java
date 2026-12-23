@@ -46,9 +46,9 @@ public class Main {
                             continue;
                         }
 
-                        String response;
+                        Response response;
 
-                        String badRequest = "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\nBad Request";
+                        Response badRequest = new Response("400 Bad Request", "Bad Request");
 
                         try {
                             String[] splitMessage = message.split("\r\n");
@@ -84,10 +84,14 @@ public class Main {
 
                                 String body = message.substring(endOfHeaders + 4);
 
-                                System.out.println(headers);
-                                System.out.println(body);
+                                String method = splitFirstLineOfMessage[0];
+                                String path = splitFirstLineOfMessage[1];
 
-                                response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\nHello!";
+                                Request requestObj = new Request(method, path, headers, body);
+
+                                System.out.println(requestObj.getMethod() + " | " + requestObj.getPath());
+
+                                response = new Response("200 OK", "Hello!");
                             } else {
                                 response = badRequest;
                             }
@@ -96,7 +100,7 @@ public class Main {
                             response = badRequest;
                         }
 
-                        byte[] b2 = response.getBytes(StandardCharsets.UTF_8);
+                        byte[] b2 = response.toBytes();
 
                         output.write(b2, 0, b2.length);
                         receivedBytes.reset();
