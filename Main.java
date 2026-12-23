@@ -18,6 +18,10 @@ public class Main {
 
             System.out.println("Server listening on port 8080...");
 
+            Router router = new Router();
+            router.addRoute("GET", "/hello", (request) -> new Response("200 OK", "Hello!"));
+            router.addRoute("POST", "/notes", (request) -> new Response("201 Created", request.getBody()));
+
             while (true) {
                 try (Socket socket = server.accept()) {
                     System.out.println("Client connected");
@@ -91,14 +95,7 @@ public class Main {
 
                                 System.out.println(requestObj.getMethod() + " | " + requestObj.getPath());
 
-                                if (method.equals("GET") && path.equals("/hello")) {
-                                    response = new Response("200 OK", "Hello!");
-                                } else if (method.equals("POST") && path.equals("/notes")) {
-                                    response = new Response("201 Created", requestObj.getBody());
-                                } else {
-                                    response = new Response("404 Not Found", "Not Found");
-                                }
-
+                                response = router.handle(requestObj);
                             } else {
                                 response = badRequest;
                             }
@@ -107,9 +104,9 @@ public class Main {
                             response = badRequest;
                         }
 
-                        byte[] b2 = response.toBytes();
+                        byte[] responseBytes = response.toBytes();
 
-                        output.write(b2, 0, b2.length);
+                        output.write(responseBytes, 0, responseBytes.length);
                         receivedBytes.reset();
                         lengthOfInput = input.read(b);
                     }
