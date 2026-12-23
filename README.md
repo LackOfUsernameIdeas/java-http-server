@@ -30,9 +30,23 @@ In this project I write those parts myself, to see what happens under the hood.
 ./run.sh
 ```
 
-Then open `http://localhost:8080/hello` in a browser.
+The server listens on `http://localhost:8080` and has two example endpoints:
 
-You can also open a raw TCP connection from a second terminal and send a request (the text is sent as bytes):
+| Endpoint | Answer |
+|---|---|
+| `GET /hello` | `200 OK` with `Hello!` |
+| `POST /notes` | `201 Created` with the body you sent |
+
+Any other path returns `404 Not Found`.
+
+Open `http://localhost:8080/hello` in a browser, or use `curl` from a second terminal:
+
+```
+curl -i http://localhost:8080/hello
+curl -i -d "buy milk" http://localhost:8080/notes
+```
+
+You can also open a raw TCP connection and send a request by hand. The text is sent as bytes, just like a browser does it:
 
 ```
 printf 'GET /hello HTTP/1.1\r\n\r\n' | nc localhost 8080
