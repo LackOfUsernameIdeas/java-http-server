@@ -6,6 +6,12 @@ It uses plain Java and raw TCP sockets: no Spring, no HTTP library, no dependenc
 
 > This is a learning project and is not meant for production use.
 
+## Why I built it
+
+When I make an API with Express or Spring Boot, I only write the endpoints. The framework and the server under it do the rest: they read the bytes from the socket, put together requests that arrive in pieces, parse them, find the right function and build the response.
+
+In this project I write those parts myself, to see what happens under the hood.
+
 ## Progress
 
 - [x] Echo server: accept a TCP connection and send the same bytes back
