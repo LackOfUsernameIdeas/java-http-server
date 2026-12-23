@@ -17,7 +17,7 @@ In this project I write those parts myself, to see what happens under the hood.
 - [x] Echo server: accept a TCP connection and send the same bytes back
 - [x] HTTP response written by hand
 - [x] Request parser: method, path, headers, body
-- [ ] Router: connect a method and path to a function
+- [x] Router: connect a method and path to a function
 - [ ] Concurrency: one thread per connection, thread pool, virtual threads
 - [ ] Shared data: cause a race condition, then fix it with a lock
 - [ ] JSON parser and writer
@@ -78,3 +78,11 @@ I made the server read the request: the method, the path, the headers and the bo
 - If the request can't be parsed, the server answers `400 Bad Request` instead of crashing. These errors are `RuntimeException`s.
 - A request can be up to 1 MB. After that the server closes the connection with that client, so the memory is not filled. 
   - To test it, run `head -c 2000000 /dev/zero | nc localhost 8080`: the server prints `Request is too large.`
+
+### Router
+
+I made the server give different answers for different paths.
+
+- A router decides which function answers which request. It is a `Map`: the key is `method + " " + path` (e.g. `GET /hello`), and the value is a function (e.g. `(request) -> new Response("200 OK", "Hello!")`).
+- If there is no function for the path, the server answers `404 Not Found`.
+- If the function fails, the server answers `500 Internal Server Error` and keeps running.
