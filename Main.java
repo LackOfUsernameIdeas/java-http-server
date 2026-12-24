@@ -6,16 +6,20 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Main {
 
     // Maximum size of one request: 1 MB
     private static final int MAX_REQUEST_SIZE = 1024 * 1024;
+
+    private static final AtomicInteger counter = new AtomicInteger(0);
     
     private static void handleClient(Socket socket, Router router) {
         try (socket) {
             System.out.println("Client connected");
 
+            // Disconnect clients that are silent for 5 seconds
             socket.setSoTimeout(5000);
 
             InputStream input = socket.getInputStream();
@@ -68,6 +72,10 @@ public class Main {
         }
     }
 
+    private static String nextCount() {
+        return Integer.toString(counter.incrementAndGet());
+    }
+    
     public static void main(String[] args){
         try (ServerSocket server = new ServerSocket(8080)) {
 
@@ -84,12 +92,13 @@ public class Main {
                 }
                 return new Response("200 OK", "Done!"); 
             });
+            router.addRoute("GET", "/counter", (request) -> new Response("200 OK", nextCount()));
 
             // Each client gets its own virtual thread, so nobody waits in a queue (like in a fixed thread pool)
-            ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
+            ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
             while (true) {
                 Socket socket = server.accept();
-                pool.execute(() -> handleClient(socket, router));
+                executor.execute(() -> handleClient(socket, router));
             }
 
         } catch (IOException e) {

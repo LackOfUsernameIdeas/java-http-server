@@ -75,6 +75,8 @@ public class Request {
         String body = message.substring(endOfHeaders + 4);
 
         String method = splitFirstLineOfMessage[0];
+        
+        // Keep only the part before the "?", e.g. "/hello?a=1" becomes "/hello"
         String path = splitFirstLineOfMessage[1].split("\\?")[0];
 
         return new Request(method, path, headers, body);

@@ -17,7 +17,7 @@ In this project I write those parts myself, to see what happens under the hood.
 - [x] Request parser: method, path, headers, body
 - [x] Router: connect a method and path to a function
 - [x] Concurrency: one thread per connection, thread pool, virtual threads
-- [ ] Shared data: cause a race condition, then fix it with a lock
+- [x] Shared data: cause a race condition, then fix it (lock, `AtomicInteger`)
 - [ ] JSON parser and writer
 
 ## Requirements
@@ -30,12 +30,14 @@ In this project I write those parts myself, to see what happens under the hood.
 ./run.sh
 ```
 
-The server listens on `http://localhost:8080` and has two example endpoints:
+The server listens on `http://localhost:8080` and has a few example endpoints:
 
 | Endpoint | Answer |
 |---|---|
 | `GET /hello` | `200 OK` with `Hello!` |
 | `POST /notes` | `201 Created` with the body you sent |
+| `GET /slow` | `200 OK` with `Done!` after 5 seconds |
+| `GET /counter` | `200 OK` with the number of visits |
 
 Other possible answers:
 
@@ -117,3 +119,27 @@ I made the server handle many clients at the same time.
 - I chose virtual threads, because I can have many more threads work at the same time with less memory. This helps in a web server, where the threads mostly wait (for a client or a database).
 - For heavy work, like converting videos, more threads don't help, because the CPU is already busy. There I would use a normal thread pool.
 - If a client is silent for 5 seconds, the server disconnects it, so it doesn't keep a thread busy.
+
+### Shared data
+
+I made a visit counter and broke it on purpose, by sending 10,000 requests, up to 100 at the same time. Some visits were lost: the counter showed 9991 instead of 10001.
+
+- `counter++` looks like one step, but it's three: read the number, add 1, save it. Two threads can get in between each other:
+
+  ```
+  Thread A reads 5
+  Thread B reads 5    (before A has saved)
+  Thread A saves 6
+  Thread B saves 6    (should be 7, one visit is lost)
+  ```
+
+- This is called a **race condition**: the result depends on which thread gets there first.
+- I fixed it in two ways:
+  - `synchronized` on the `nextCount()` method: a lock (mutex), so only one thread at a time can be in the method, while the others wait.
+  - `AtomicInteger` for the `counter` variable: it still reads, adds 1 and saves, but as one operation of the processor, so no other thread can get in between. I kept this approach, because it is simpler for a single number and threads don't have to wait for a lock.
+- To test it, run this after a restart. The result should be `10001`:
+
+  ```
+  curl -s -Z --parallel-max 100 "http://localhost:8080/counter?n=[1-10000]" > /dev/null
+  curl http://localhost:8080/counter
+  ```
