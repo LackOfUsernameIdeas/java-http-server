@@ -16,7 +16,7 @@ In this project I write those parts myself, to see what happens under the hood.
 - [x] HTTP response written by hand
 - [x] Request parser: method, path, headers, body
 - [x] Router: connect a method and path to a function
-- [ ] Concurrency: one thread per connection, thread pool, virtual threads
+- [x] Concurrency: one thread per connection, thread pool, virtual threads
 - [ ] Shared data: cause a race condition, then fix it with a lock
 - [ ] JSON parser and writer
 
@@ -102,3 +102,18 @@ I made the server give different answers for different paths.
 - A router decides which function answers which request. It is a `Map`: the key is `method + " " + path` (e.g. `GET /hello`), and the value is a function (e.g. `(request) -> new Response("200 OK", "Hello!")`).
 - If there is no function for the path, the server answers `404 Not Found`.
 - If the function fails, the server answers `500 Internal Server Error` and keeps running.
+
+### Concurrency
+
+I made the server handle many clients at the same time.
+
+- In the previous versions, there was only one thread. 
+  - For example, while `/slow` was working for one client, another client had to wait for it to finish before getting an answer from `/hello`.
+- I tried three approaches:
+  - a new thread for each client: the clients didn't wait for each other anymore, but each thread needs a lot of memory, so thousands of clients can fill it
+  - a limit of 50 threads (thread pool): the memory is safe, but only up to 50 clients are handled at the same time and the others wait 
+    - when I tested with 200 clients, calling `/slow` needed **20 seconds**, because they were handled in 4 groups of 50, and each group took 5 seconds
+  - virtual threads: In the same test, the 200 clients needed **only 5 seconds**, because all of them were handled at once. There is still a limit, the memory, but it is much higher, because virtual threads are very light
+- I chose virtual threads, because I can have many more threads work at the same time with less memory. This helps in a web server, where the threads mostly wait (for a client or a database).
+- For heavy work, like converting videos, more threads don't help, because the CPU is already busy. There I would use a normal thread pool.
+- If a client is silent for 5 seconds, the server disconnects it, so it doesn't keep a thread busy.
