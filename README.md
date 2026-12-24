@@ -122,7 +122,7 @@ I made the server handle many clients at the same time.
 
 ### Shared data
 
-I made a visit counter and broke it on purpose, by sending 10,000 requests, up to 100 at the same time. Some visits were lost: the counter showed 9991 instead of 10001.
+I made a visit counter and broke it on purpose, by sending 10,000 requests, up to 100 at the same time. Then I made one more request to see the result. It should be 10001, but it was 9991, so some visits were lost. There was no error in the terminal.
 
 - `counter++` looks like one step, but it's three: read the number, add 1, save it. Two threads can get in between each other:
 
