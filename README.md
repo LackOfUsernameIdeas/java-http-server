@@ -18,7 +18,6 @@ In this project I write those parts myself, to see what happens under the hood.
 - [x] Router: connect a method and path to a function
 - [x] Concurrency: one thread per connection, thread pool, virtual threads
 - [x] Race condition: break a visit counter with many threads, then fix it (lock, `AtomicInteger`)
-- [ ] JSON parser and writer
 
 ## Requirements
 
