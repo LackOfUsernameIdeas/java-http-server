@@ -17,7 +17,7 @@ In this project I write those parts myself, to see what happens under the hood.
 - [x] Request parser: method, path, headers, body
 - [x] Router: connect a method and path to a function
 - [x] Concurrency: one thread per connection, thread pool, virtual threads
-- [x] Shared data: cause a race condition, then fix it (lock, `AtomicInteger`)
+- [x] Race condition: break a visit counter with many threads, then fix it (lock, `AtomicInteger`)
 - [ ] JSON parser and writer
 
 ## Requirements
@@ -120,7 +120,7 @@ I made the server handle many clients at the same time.
 - For heavy work, like converting videos, more threads don't help, because the CPU is already busy. There I would use a normal thread pool.
 - If a client is silent for 5 seconds, the server disconnects it, so it doesn't keep a thread busy.
 
-### Shared data
+### Race condition
 
 I made a visit counter and broke it on purpose, by sending 10,000 requests, up to 100 at the same time. Then I made one more request to see the result. It should be 10001, but it was 9991, so some visits were lost. There was no error in the terminal.
 
